@@ -8,6 +8,22 @@ import {
 import { email, github, linkedin, projects, skills } from './data'
 import portrait from './assets/portrait.png'
 
+const contactEndpoint = import.meta.env.VITE_CONTACT_ENDPOINT?.trim() || 'https://contact-api.gihandhanushka.online'
+
+const gmailCompose = 'https://mail.google.com/mail/?' + new URLSearchParams({
+  view: 'cm',
+  fs: '1',
+  to: email,
+}).toString()
+
+function buildGmailDraftUrl({ name, email: replyEmail, subject, message }) {
+  const params = new URLSearchParams({
+    su: subject,
+    body: `${message}\n\nFrom: ${name}\nReply to: ${replyEmail}`,
+  })
+  return gmailCompose + '&' + params.toString()
+}
+
 const nav = [
   ['hero', 'Home'], ['about', 'About'], ['portfolio', 'Projects'],
   ['achievements', 'Awards'], ['skills', 'Skills'], ['experience', 'Experience'], ['contact', 'Contact'],
@@ -15,7 +31,7 @@ const nav = [
 const contactLinks = [
   { name: 'GitHub', detail: 'github.com/GihanDhanushka', url: github, icon: GitFork },
   { name: 'LinkedIn', detail: 'Gihan Dhanushka', url: linkedin, icon: BriefcaseBusiness },
-  { name: 'Email', detail: email, url: 'mailto:' + email, icon: Mail },
+  { name: 'Email', detail: email, url: gmailCompose, icon: Mail },
 ]
 const process = [
   [Search, 'Discover', 'Research and requirement analysis.'],
@@ -41,7 +57,7 @@ const revealItem = {
 }
 
 function ExternalLink({ href, ...props }) {
-  const external = href.startsWith('https://')
+  const external = href.startsWith('https://') && !href.startsWith('https://mail.google.com/')
   return <a href={href} target={external ? '_blank' : undefined} rel={external ? 'noreferrer' : undefined} {...props} />
 }
 
@@ -280,15 +296,77 @@ function Laptop() {
 }
 
 function Contact() {
-  const [draftOpened, setDraftOpened] = useState(false)
+  const [status, setStatus] = useState({ type: 'idle', message: '', fallbackUrl: '' })
+  const submitting = status.type === 'submitting'
 
-  function composeEmail(event) {
+  async function sendMessage(event) {
     event.preventDefault()
-    const data = new FormData(event.currentTarget)
-    const subject = encodeURIComponent(data.get('subject'))
-    const body = encodeURIComponent(data.get('message') + '\n\n' + data.get('name') + '\n' + data.get('email'))
-    window.location.href = 'mailto:' + email + '?subject=' + subject + '&body=' + body
-    setDraftOpened(true)
+    if (submitting) return
+
+    const form = event.currentTarget
+    const data = new FormData(form)
+    const payload = {
+      name: String(data.get('name') || '').trim(),
+      email: String(data.get('email') || '').trim(),
+      subject: String(data.get('subject') || '').trim(),
+      message: String(data.get('message') || '').trim(),
+      website: String(data.get('website') || '').trim(),
+    }
+
+    if (!payload.name || !payload.email || !payload.subject || !payload.message) {
+      setStatus({ type: 'error', message: 'Please fill in all fields.', fallbackUrl: '' })
+      return
+    }
+
+    const fallbackUrl = buildGmailDraftUrl(payload)
+
+    if (!contactEndpoint) {
+      setStatus({
+        type: 'error',
+        message: 'Email service endpoint is not configured yet (VITE_CONTACT_ENDPOINT).',
+        fallbackUrl,
+      })
+      return
+    }
+
+    setStatus({ type: 'submitting', message: 'Sending your message...', fallbackUrl: '' })
+
+    try {
+      const response = await fetch(contactEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+
+      let body = null
+      try {
+        body = await response.json()
+      } catch {
+        body = null
+      }
+
+      if (!response.ok || body?.ok === false) {
+        setStatus({
+          type: 'error',
+          message: body?.error || 'Could not send your message right now.',
+          fallbackUrl,
+        })
+        return
+      }
+
+      form.reset()
+      setStatus({
+        type: 'success',
+        message: 'Thank you for your message! I will get back to you soon.',
+        fallbackUrl: '',
+      })
+    } catch {
+      setStatus({
+        type: 'error',
+        message: 'Network error while sending your message.',
+        fallbackUrl,
+      })
+    }
   }
 
   return <footer id="contact" className="contact">
@@ -297,7 +375,7 @@ function Contact() {
         <div><h2 className="display">Let’s Work<br />Together<span>.</span></h2>
           <p>I’m always interested in exciting projects, creative collaborations, and new opportunities. Let’s build something amazing together.</p>
           <div className="hero-buttons flex flex-wrap">
-            <a className="button primary" href={'mailto:' + email}>Contact me <ArrowUpRight size={15} /></a>
+            <ExternalLink className="button primary" href={gmailCompose}>Contact me <ArrowUpRight size={15} /></ExternalLink>
             <a className="button outline" href={cv} download>Download CV <ArrowDownToLine size={15} /></a>
           </div>
         </div>
@@ -310,13 +388,24 @@ function Contact() {
       </Reveal>
       <details className="contact-details">
         <summary>Write a message</summary>
-        <form onSubmit={composeEmail} className="contact-form">
-          <label>Name<input name="name" autoComplete="name" required /></label>
-          <label>Email<input type="email" name="email" autoComplete="email" required /></label>
-          <label>Subject<input name="subject" required /></label>
-          <label>Message<textarea name="message" rows="4" required /></label>
-          <button type="submit" className="button primary">Open email draft <ArrowUpRight size={15} /></button>
-          {draftOpened && <p role="status">Send the draft from your email app when it opens.</p>}
+        <form onSubmit={sendMessage} className="contact-form">
+          <label>Name<input name="name" autoComplete="name" maxLength={120} required /></label>
+          <label>Your email<input type="email" name="email" autoComplete="email" maxLength={254} required /></label>
+          <label>Subject<input name="subject" maxLength={200} required /></label>
+          <label>Message<textarea name="message" rows="4" maxLength={5000} required /></label>
+          <input className="contact-honeypot" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+          <button type="submit" className="button primary" disabled={submitting}>
+            {submitting ? 'Sending...' : 'Send message'} {!submitting && <ArrowUpRight size={15} />}
+          </button>
+          {status.message && (
+            <p role="status" className={`contact-status is-${status.type}`}>
+              {status.message}
+              {status.fallbackUrl && (
+                <> <ExternalLink href={status.fallbackUrl}>Open Gmail draft instead</ExternalLink></>
+              )}
+            </p>
+          )}
+          <p className="contact-help">Send a direct message to {email} via Cloudflare Email Service.</p>
         </form>
       </details>
       <div className="footer-bar"><span>© {new Date().getFullYear()} Gihan Dhanushka</span><a href="#hero">Back to top <ArrowUp size={16} /></a></div>

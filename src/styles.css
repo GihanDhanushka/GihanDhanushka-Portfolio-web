@@ -233,6 +233,13 @@ address small { display: block; font-size: 8px; text-transform: uppercase; lette
 .contact-form label:nth-child(n+3), .contact-form [role="status"] { grid-column: 1/-1; }
 .contact-form :is(input, textarea) { width: 100%; padding: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
 .contact-form button { justify-self: start; }
+.contact-form button:disabled { opacity: .65; cursor: wait; transform: none; }
+.contact-form .contact-honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.contact-form .contact-status { font-size: 12px; color: var(--text); }
+.contact-form .contact-status.is-success { color: var(--bright); }
+.contact-form .contact-status.is-error { color: #ff6b6b; }
+.contact-form .contact-status a { color: var(--bright); text-decoration: underline; }
+.contact-form .contact-help { grid-column: 1 / -1; font-size: 12px; color: var(--muted); }
 .footer-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-top: 15px; margin-top: 26px; font-size: 11px; color: var(--muted); }
 .footer-bar a { display: flex; align-items: center; gap: 7px; }
 .footer-bar a:hover { color: var(--bright); }

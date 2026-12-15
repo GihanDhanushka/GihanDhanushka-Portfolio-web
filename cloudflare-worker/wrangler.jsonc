@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/configuration.schema.json",
+  "name": "portfolio-contact-email",
+  "main": "src/index.js",
+  "compatibility_date": "2026-03-01",
+  "vars": {
+    "TO_EMAIL": "gihandhanushka2003@gmail.com",
+    "FROM_EMAIL": "contact@gihandhanushka.online",
+    "FROM_NAME": "Portfolio Contact Form",
+    "ALLOWED_ORIGINS": "https://gihandhanushka.online,https://www.gihandhanushka.online,https://gihandhanushka.github.io,http://localhost:5173,http://localhost:4173"
+  },
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "destination_address": "gihandhanushka2003@gmail.com"
+    }
+  ]
+}
