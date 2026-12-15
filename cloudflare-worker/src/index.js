@@ -175,12 +175,20 @@ export default {
         `.trim(),
       })
 
+      console.info('Contact email sent', {
+        messageId: result?.messageId || null,
+        delivered: result?.delivered || null,
+      })
+
       return jsonResponse(
         { ok: true, messageId: result?.messageId || null },
         200,
         corsHeaders,
       )
     } catch (error) {
+      console.error('Contact email send failed', {
+        message: error?.message || String(error),
+      })
       return jsonResponse(
         { ok: false, error: error?.message || 'Failed to send email.' },
         500,

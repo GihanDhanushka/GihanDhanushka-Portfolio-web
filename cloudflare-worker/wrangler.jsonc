@@ -3,6 +3,9 @@
   "name": "portfolio-contact-email",
   "main": "src/index.js",
   "compatibility_date": "2026-03-01",
+  "observability": {
+    "enabled": true
+  },
   "vars": {
     "TO_EMAIL": "gihandhanushka2003@gmail.com",
     "FROM_EMAIL": "contact@gihandhanushka.online",

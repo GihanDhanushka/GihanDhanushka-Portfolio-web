@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import {
-  ArrowDown, ArrowDownToLine, ArrowUp, ArrowUpRight, BadgeCheck,
-  ClipboardList, Code2, PenTool, GitFork, Globe, GraduationCap, BriefcaseBusiness,
-  Mail, MapPin, Menu, Moon, Palette, Search, Sparkle, Sun, Trophy, X,
+  AlertCircle, ArrowDown, ArrowDownToLine, ArrowUp, ArrowUpRight, BadgeCheck,
+  CheckCircle2, ClipboardList, Code2, PenTool, GitFork, Globe, GraduationCap, BriefcaseBusiness,
+  Mail, MapPin, Menu, Moon, Palette, Search, Send, Sparkle, Sun, Trophy, X,
 } from 'lucide-react'
 import { email, github, linkedin, projects, skills } from './data'
 import portrait from './assets/portrait.png'
@@ -371,43 +371,73 @@ function Contact() {
 
   return <footer id="contact" className="contact">
     <div className="shell section">
-      <Reveal className="contact-layout">
-        <div><h2 className="display">Let’s Work<br />Together<span>.</span></h2>
-          <p>I’m always interested in exciting projects, creative collaborations, and new opportunities. Let’s build something amazing together.</p>
+      <Reveal className="contact-hero">
+        <div className="contact-intro">
+          <p className="eyebrow">Get in touch</p>
+          <h2 className="display">Let’s Work<br />Together<span>.</span></h2>
+          <p className="contact-lead">I’m always interested in exciting projects, creative collaborations, and new opportunities. Let’s build something amazing together.</p>
           <div className="hero-buttons flex flex-wrap">
             <ExternalLink className="button primary" href={gmailCompose}>Contact me <ArrowUpRight size={15} /></ExternalLink>
             <a className="button outline" href={cv} download>Download CV <ArrowDownToLine size={15} /></a>
           </div>
         </div>
-        <address>
-          {[contactLinks[2], ...contactLinks.slice(0, 2)].map(({ name, detail, url, icon: Icon }) =>
-            <ExternalLink key={name} href={url}><span><Icon size={17} /></span><div><small>{name}</small>{detail}</div></ExternalLink>)}
-          <div><span><MapPin size={17} /></span><div><small>Location</small>Sri Lanka</div></div>
-        </address>
         <Laptop />
       </Reveal>
-      <details className="contact-details">
-        <summary>Write a message</summary>
-        <form onSubmit={sendMessage} className="contact-form">
-          <label>Name<input name="name" autoComplete="name" maxLength={120} required /></label>
-          <label>Your email<input type="email" name="email" autoComplete="email" maxLength={254} required /></label>
-          <label>Subject<input name="subject" maxLength={200} required /></label>
-          <label>Message<textarea name="message" rows="4" maxLength={5000} required /></label>
-          <input className="contact-honeypot" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-          <button type="submit" className="button primary" disabled={submitting}>
-            {submitting ? 'Sending...' : 'Send message'} {!submitting && <ArrowUpRight size={15} />}
-          </button>
-          {status.message && (
-            <p role="status" className={`contact-status is-${status.type}`}>
-              {status.message}
-              {status.fallbackUrl && (
-                <> <ExternalLink href={status.fallbackUrl}>Open Gmail draft instead</ExternalLink></>
-              )}
-            </p>
-          )}
-          <p className="contact-help">Send a direct message to {email} via Cloudflare Email Service.</p>
-        </form>
-      </details>
+
+      <Reveal delay={0.08} className="contact-panel">
+        <aside className="contact-sidebar" aria-label="Direct contact channels">
+          <div>
+            <p className="eyebrow">Direct Channels</p>
+            <h3>Reach out directly</h3>
+            <p className="contact-sidebar-copy">Prefer email or social? Connect through any channel below or send a message using the form.</p>
+          </div>
+          <address className="contact-channels">
+            {[contactLinks[2], ...contactLinks.slice(0, 2)].map(({ name, detail, url, icon: Icon }) =>
+              <ExternalLink key={name} href={url} className="contact-channel">
+                <span className="contact-channel-icon"><Icon size={17} /></span>
+                <span className="contact-channel-text"><small>{name}</small><strong>{detail}</strong></span>
+                <ArrowUpRight className="contact-channel-arrow" size={14} aria-hidden="true" />
+              </ExternalLink>)}
+            <div className="contact-channel is-static">
+              <span className="contact-channel-icon"><MapPin size={17} /></span>
+              <span className="contact-channel-text"><small>Location</small><strong>Sri Lanka</strong></span>
+            </div>
+          </address>
+        </aside>
+
+        <div className="contact-form-wrap">
+          <div className="contact-form-head">
+            <p className="eyebrow">Send a message</p>
+            <h3>Write a message</h3>
+            <p className="contact-help">Delivered straight to <span>{email}</span>.</p>
+          </div>
+          <form onSubmit={sendMessage} className="contact-form">
+            <label>Name<input name="name" placeholder="Your name" autoComplete="name" maxLength={120} required /></label>
+            <label>Your email<input type="email" name="email" placeholder="you@example.com" autoComplete="email" maxLength={254} required /></label>
+            <label>Subject<input name="subject" placeholder="Project inquiry or collaboration" maxLength={200} required /></label>
+            <label>Message<textarea name="message" rows="4" placeholder="Tell me about your project or idea..." maxLength={5000} required /></label>
+            <input className="contact-honeypot" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+            <div className="contact-actions">
+              <button type="submit" className="button primary" disabled={submitting}>
+                {submitting ? 'Sending...' : 'Send message'} <Send size={14} />
+              </button>
+            </div>
+            {status.message && (
+              <p role="status" className={`contact-status is-${status.type}`}>
+                {status.type === 'success' && <CheckCircle2 size={15} aria-hidden="true" />}
+                {status.type === 'error' && <AlertCircle size={15} aria-hidden="true" />}
+                <span>
+                  {status.message}
+                  {status.fallbackUrl && (
+                    <> <ExternalLink href={status.fallbackUrl}>Open Gmail draft instead</ExternalLink></>
+                  )}
+                </span>
+              </p>
+            )}
+          </form>
+        </div>
+      </Reveal>
+
       <div className="footer-bar"><span>© {new Date().getFullYear()} Gihan Dhanushka</span><a href="#hero">Back to top <ArrowUp size={16} /></a></div>
     </div>
   </footer>
